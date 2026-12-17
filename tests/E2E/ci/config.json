@@ -1,0 +1,23 @@
+{
+  "port": 13000,
+  "target": "http://localhost:13000/main/settings/users",
+  "label": "nocobase-r003-exploratory",
+  "cliVersion": "3.0.0",
+  "expectedCases": [
+    "TC-01-sign-in-rejects-invalid-password",
+    "TC-02-user-profile-persists",
+    "TC-03-disabled-account-cannot-sign-in",
+    "TC-04-admin-reset-replaces-password",
+    "TC-05-member-cannot-read-user-management"
+  ],
+  "profile": {
+    "maximumNumerOfRetries": 0,
+    "maximumNumberOfPreviousClickRetries": 0,
+    "useParallelCombinator": false,
+    "alwaysStartNewDriver": true,
+    "incognitoMode": true,
+    "showHttpRequestInfo": false,
+    "testJavascriptErrors": "NONE",
+    "testJavascriptFiles": "NONE"
+  }
+}

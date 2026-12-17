@@ -1,0 +1,24 @@
+customSteps: |
+  sign-in-administrator
+  open-users
+  create-owned-user
+  sign-out-owned-session
+  sign-in-owned-user
+  check that page contains "Access denied"
+  check that page contains "You do not have permission to access Users."
+  check that page doesn't contain "New user"
+  check that page doesn't contain stored value from "adminIdentifier"
+  reload
+  check that page contains "Access denied"
+  check that page doesn't contain stored value from "adminIdentifier"
+  sign-out-owned-session
+  sign-in-administrator
+  open-users
+  check that page contains "New user"
+  click "Search names, usernames or emails"
+  type ctrl+a
+  type stored value "adminIdentifier"
+  check that page contains stored value from "adminIdentifier"
+  retire-owned-user
+  sign-out-owned-session
+labels: [nocobase-r003-exploratory, nocobase-r003-create-probe]

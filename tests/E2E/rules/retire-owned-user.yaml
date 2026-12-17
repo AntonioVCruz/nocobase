@@ -1,0 +1,17 @@
+steps: |
+  click "Search names, usernames or emails"
+  type ctrl+a
+  type stored value "ownedEmail"
+  check that page contains stored value from "ownedEmail"
+  check that page doesn't contain stored value from "adminIdentifier"
+  click string with parameters "Actions for ${ownedName}"
+  click exactly "Disable"
+  check that page contains string with parameters "Disable user \"${ownedName}\"?"
+  click button "Disable"
+  check that page contains "Disabled"
+  reload
+  check that input "Search names, usernames or emails" has value stored value "ownedEmail"
+  check that page contains stored value from "ownedEmail"
+  check that page contains "Disabled"
+  check that page doesn't contain "Enabled"
+labels: [nocobase-r003-exploratory]

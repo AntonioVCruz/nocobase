@@ -1,0 +1,13 @@
+steps: |
+  enter stored value "ownedEmail" into "Username or email"
+  click label "Password"
+  type ctrl+a
+  type stored value "ownedPassword"
+  click button "Sign in"
+  click "Open account menu"
+  check that page contains "Sign out"
+  check that page contains stored value from "ownedEmail"
+  type escape
+  check that page doesn't contain "Sign out"
+  hover over "Find a setting"
+labels: [nocobase-r003-exploratory]

@@ -1,0 +1,98 @@
+name: V3 testRigor E2E (opt-in)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - v3
+      - v3-develop
+      - v3-main
+      - '*/v3-*'
+    paths:
+      - tests/E2E/**
+      - .github/workflows/v3-testrigor-e2e.yml
+
+permissions:
+  contents: read
+
+# This serializes this repository only. Coordinate other clients of the same suite separately.
+# GitHub may supersede an older pending job; it never cancels this workflow's active run.
+concurrency:
+  group: testrigor-${{ vars.TESTRIGOR_SUITE_ID || 'unconfigured' }}
+  cancel-in-progress: false
+
+jobs:
+  guards:
+    name: Check E2E safety guards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.24.0
+      - run: node --test tests/E2E/ci/guards.test.mjs
+
+  exploratory:
+    name: Manual five-case exploration
+    needs: guards
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Check configuration before checkout or installation
+        id: configuration
+        env:
+          CI_TOKEN: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+        shell: bash
+        run: |
+          if [[ -z "${CI_TOKEN//[[:space:]]/}" || -z "${SUITE_ID//[[:space:]]/}" ]]; then
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo 'E2E skipped: configure TESTRIGOR_CI_TOKEN and TESTRIGOR_SUITE_ID.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+            echo "NOCOBASE_E2E_OUTPUT=$RUNNER_TEMP/nocobase-e2e-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+            echo "TESTRIGOR_CLI_HOME=$RUNNER_TEMP/testrigor-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.configuration.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.configuration.outputs.ready == 'true'
+        with:
+          node-version: 24.24.0
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4; reads packageManager
+        if: steps.configuration.outputs.ready == 'true'
+      - name: Install the exact checkout and pinned CLI
+        if: steps.configuration.outputs.ready == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          npm install --global @testrigor/testrigor-cli@3.0.0
+      - name: Build the application template
+        if: steps.configuration.outputs.ready == 'true'
+        run: pnpm default:build
+      - name: Prepare a fresh isolated fixture
+        if: steps.configuration.outputs.ready == 'true'
+        run: node tests/E2E/ci/fixture.mjs
+      - name: Run exactly five cases through the localhost tunnel
+        if: steps.configuration.outputs.ready == 'true'
+        env:
+          TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+          TR_BRANCH: ${{ github.ref_name }}
+          TR_COMMIT: ${{ github.sha }}
+        run: node tests/E2E/ci/run.mjs
+      - name: Upload redacted execution evidence
+        if: always() && steps.configuration.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nocobase-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.NOCOBASE_E2E_OUTPUT }}/evidence/
+          if-no-files-found: warn
+          retention-days: 7
