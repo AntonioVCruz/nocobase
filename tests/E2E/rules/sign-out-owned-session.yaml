@@ -1,0 +1,7 @@
+steps: |
+  hover over "Open account menu"
+  check that page contains "Sign out"
+  click "Sign out"
+  check that page contains "Username or email"
+  check that page doesn't contain "New user"
+labels: [nocobase-r003-exploratory]

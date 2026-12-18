@@ -1,0 +1,23 @@
+customSteps: |
+  sign-in-administrator
+  open-users
+  create-owned-user
+  click stored value "ownedName"
+  check that input "Name *" is visible
+  check that input "Email *" is visible
+  save string with parameters "${ownedName}" as "originalName"
+  generate unique name, then enter into input "Name *" and save as "ownedName"
+  click button "Save"
+  reload
+  check that page contains stored value from "ownedEmail"
+  check that page contains stored value from "ownedName"
+  check that page doesn't contain stored value from "originalName"
+  click stored value "ownedName"
+  check that input "Name *" is visible
+  check that input "Email *" is visible
+  check that input "Name *" has value stored value "ownedName"
+  check that input "Email *" has value stored value "ownedEmail"
+  click "Close"
+  retire-owned-user
+  sign-out-owned-session
+labels: [nocobase-r003-exploratory]

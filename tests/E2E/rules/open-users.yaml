@@ -1,0 +1,15 @@
+steps: |
+  click "Open system settings" if exists
+  click "Users" in the context of "Settings navigation"
+  check that page contains "New user"
+  generate unique email and save as "readinessSearch"
+  click "Search names, usernames or emails"
+  type ctrl+a
+  type stored value "readinessSearch"
+  check that input "Search names, usernames or emails" has value stored value "readinessSearch"
+  check that page doesn't contain stored value from "adminIdentifier"
+  click "Search names, usernames or emails"
+  type ctrl+a
+  type backspace
+  check that page contains stored value from "adminIdentifier"
+labels: [nocobase-r003-exploratory]

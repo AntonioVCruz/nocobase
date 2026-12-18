@@ -1,0 +1,11 @@
+steps: |
+  enter stored value "adminIdentifier" into "Username or email"
+  click label "Password"
+  type ctrl+a
+  type stored value "adminPassword"
+  click button "Sign in"
+  click "Open account menu"
+  check that page contains "Sign out"
+  type escape
+  check that page doesn't contain "Sign out"
+labels: [nocobase-r003-exploratory]

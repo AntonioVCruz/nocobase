@@ -1,0 +1,22 @@
+steps: |
+  click "New user"
+  check that input "Name *" is visible
+  check that input "Email *" is visible
+  check that input "Initial password *" is visible
+  generate unique name, then enter into input "Name *" and save as "ownedName"
+  generate unique email, then enter into input "Email *" and save as "ownedEmail"
+  click label "Initial password"
+  type ctrl+a
+  type stored value "ownedPassword"
+  click button "Create"
+  click "Search names, usernames or emails"
+  type ctrl+a
+  type stored value "ownedEmail"
+  check that page contains stored value from "ownedName"
+  check that page contains stored value from "ownedEmail"
+  check that page doesn't contain stored value from "adminIdentifier"
+  reload
+  check that page contains stored value from "ownedName"
+  check that page contains stored value from "ownedEmail"
+  check that input "Search names, usernames or emails" has value stored value "ownedEmail"
+labels: [nocobase-r003-exploratory]

@@ -1,0 +1,7 @@
+{
+  "adminIdentifier": "owned-admin@example.test",
+  "adminPassword": "EXAMPLE_ONLY_Admin42!",
+  "ownedPassword": "Synthetic_Initial42!",
+  "replacementPassword": "Synthetic_Replaced42!",
+  "wrongPassword": "Synthetic_Wrong42!"
+}

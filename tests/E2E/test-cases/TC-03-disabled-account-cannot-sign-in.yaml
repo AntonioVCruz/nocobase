@@ -1,0 +1,47 @@
+customSteps: |
+  sign-in-administrator
+  open-users
+  create-owned-user
+  sign-out-owned-session
+  sign-in-owned-user
+  sign-out-owned-session
+  sign-in-administrator
+  open-users
+  click "Search names, usernames or emails"
+  type ctrl+a
+  type stored value "ownedEmail"
+  click string with parameters "Actions for ${ownedName}"
+  click exactly "Disable"
+  check that page contains string with parameters "Disable user \"${ownedName}\"?"
+  click button "Disable"
+  reload
+  check that page contains stored value from "ownedEmail"
+  check that page contains "Disabled"
+  sign-out-owned-session
+  enter stored value "ownedEmail" into "Username or email"
+  click label "Password"
+  type ctrl+a
+  type stored value "ownedPassword"
+  click button "Sign in"
+  check that page contains "This account is disabled. Contact your administrator."
+  check that page contains "Username or email"
+  sign-in-administrator
+  open-users
+  click "Search names, usernames or emails"
+  type ctrl+a
+  type stored value "ownedEmail"
+  click string with parameters "Actions for ${ownedName}"
+  click exactly "Enable"
+  check that page contains string with parameters "Enable user \"${ownedName}\"?"
+  click button "Enable"
+  reload
+  check that page contains stored value from "ownedEmail"
+  check that page contains "Enabled"
+  sign-out-owned-session
+  sign-in-owned-user
+  sign-out-owned-session
+  sign-in-administrator
+  open-users
+  retire-owned-user
+  sign-out-owned-session
+labels: [nocobase-r003-exploratory, nocobase-r003-network-probe]
